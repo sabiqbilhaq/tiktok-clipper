@@ -84,12 +84,14 @@ def download_youtube(url, job_id):
     if not cookie_file:
         raise RuntimeError("Variable YOUTUBE_COOKIES belum diisi di Railway!")
 
-    # Gunakan max 480p H.264 agar ringan di RAM container Railway (anti OOM SIGKILL -9)
+    # Gunakan client tv & web_safari untuk melewati eksperimen SABR-only pada web client
     cmd_vid = [
         "yt-dlp",
         "--no-playlist",
         "--cookies", cookie_file,
-        "-f", "bv*[vcodec^=avc1][height<=480][ext=mp4]+ba[ext=m4a]/bv*[height<=480]+ba/b[height<=480]/b",
+        "--extractor-args", "youtube:player_client=tv,web_safari,default",
+        "--remote-components", "ejs:github",
+        "-f", "bv*[height<=480][ext=mp4]+ba[ext=m4a]/bv*[height<=480]+ba/b[height<=480]/b",
         "--merge-output-format", "mp4",
         "-o", video_path,
         clean_url
@@ -302,7 +304,6 @@ def create_ass_subtitle(words, start_clip, end_clip, title, ass_path):
 
     duration = max(1.0, end_clip - start_clip)
 
-    # Resolusi canvas 720x1280 (9:16) agar hemat RAM dan tetap tajam di TikTok
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 720
